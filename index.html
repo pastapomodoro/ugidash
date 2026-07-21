@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ugidash — 21 Luglio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0b0a12;
+      color: #e8e4f0;
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated Background ── */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(120, 80, 220, 0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(230, 100, 200, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(60, 40, 160, 0.10) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .bg-grid::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      opacity: 0.5;
+    }
+
+    /* ── Floating Particles ── */
+    .particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .particle {
+      position: absolute; border-radius: 50%;
+      animation: float linear infinite;
+      opacity: 0.15;
+    }
+    .particle:nth-child(1) { width: 4px; height: 4px; background: #c084fc; left: 10%; animation-duration: 18s; animation-delay: 0s; }
+    .particle:nth-child(2) { width: 6px; height: 6px; background: #f472b6; left: 25%; animation-duration: 22s; animation-delay: 2s; }
+    .particle:nth-child(3) { width: 3px; height: 3px; background: #a78bfa; left: 40%; animation-duration: 15s; animation-delay: 4s; }
+    .particle:nth-child(4) { width: 5px; height: 5px; background: #fb923c; left: 55%; animation-duration: 20s; animation-delay: 1s; }
+    .particle:nth-child(5) { width: 4px; height: 4px; background: #67e8f9; left: 70%; animation-duration: 17s; animation-delay: 3s; }
+    .particle:nth-child(6) { width: 7px; height: 7px; background: #e879f9; left: 85%; animation-duration: 25s; animation-delay: 5s; }
+    .particle:nth-child(7) { width: 3px; height: 3px; background: #818cf8; left: 50%; animation-duration: 19s; animation-delay: 7s; }
+    .particle:nth-child(8) { width: 5px; height: 5px; background: #fbbf24; left: 15%; animation-duration: 21s; animation-delay: 6s; }
+
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.15; }
+      90% { opacity: 0.15; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Layout ── */
+    .app { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    @media (min-width: 768px) { .app { padding: 3rem 2.5rem 6rem; } }
+
+    /* ── Header ── */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 3rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .header-left { display: flex; align-items: center; gap: 1rem; }
+    .logo-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; box-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+    }
+    .header h1 {
+      font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #e8e4f0, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    @media (min-width: 768px) { .header h1 { font-size: 2rem; } }
+    .header-date {
+      font-size: 0.85rem; color: #8b87a0; background: rgba(255,255,255,0.04);
+      padding: 0.5rem 1rem; border-radius: 100px; border: 1px solid rgba(255,255,255,0.06);
+      font-weight: 500; letter-spacing: 0.02em;
+    }
+    .header-date span { color: #a78bfa; }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .grid-full { grid-column: 1 / -1; }
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 20px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover {
+      border-color: rgba(168, 85, 247, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(168,85,247,0.3), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .card:hover::before { opacity: 1; }
+    @media (min-width: 768px) { .card { padding: 2rem; } }
+
+    .card-title {
+      font-size: 1rem; font-weight: 600; color: #8b87a0; text-transform: uppercase;
+      letter-spacing: 0.08em; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .card-title .emoji { font-size: 1.1rem; }
+
+    /* ── Todo List ── */
+    .todo-list { list-style: none; }
+    .todo-item {
+      display: flex; align-items: center; gap: 0.875rem;
+      padding: 0.875rem 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .todo-item:last-child { border-bottom: none; }
+    .todo-item:hover {
+      padding-left: 0.5rem;
+      background: rgba(255,255,255,0.02);
+      border-radius: 8px;
+    }
+    .todo-check {
+      width: 22px; height: 22px; border-radius: 6px;
+      border: 2px solid rgba(168, 85, 247, 0.4);
+      background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all 0.3s ease;
+      cursor: pointer; position: relative;
+    }
+    .todo-check:hover { border-color: #a855f7; background: rgba(168,85,247,0.1); }
+    .todo-check.checked {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      border-color: transparent;
+    }
+    .todo-check.checked::after {
+      content: '✓'; color: white; font-size: 0.7rem; font-weight: 700;
+    }
+    .todo-info { flex: 1; }
+    .todo-name {
+      font-weight: 600; font-size: 1rem; color: #f0ecf8;
+      transition: all 0.3s ease;
+    }
+    .todo-item:hover .todo-name { color: #c4b0f0; }
+    .todo-desc {
+      font-size: 0.8rem; color: #6b6780; margin-top: 0.15rem; font-weight: 400;
+    }
+    .todo-tag {
+      font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 100px;
+      font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .tag-urgent { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .tag-work { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+    .tag-study { background: rgba(96, 165, 250, 0.15); color: #93c5fd; }
+    .tag-setup { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; }
+    .tag-meeting { background: rgba(251, 191, 36, 0.15); color: #fcd34d; }
+
+    /* ── Projects ── */
+    .project-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 500px) { .project-grid { grid-template-columns: 1fr 1fr; } }
+    .project-card {
+      background: rgba(255,255,255,0.02); border-radius: 14px;
+      padding: 1.25rem; border: 1px solid rgba(255,255,255,0.04);
+      transition: all 0.3s ease; position: relative; overflow: hidden;
+    }
+    .project-card:hover {
+      border-color: rgba(168,85,247,0.2);
+      background: rgba(255,255,255,0.04);
+      transform: translateY(-2px);
+    }
+    .project-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; margin-bottom: 0.75rem;
+    }
+    .project-name { font-weight: 600; font-size: 0.95rem; color: #f0ecf8; margin-bottom: 0.25rem; }
+    .project-desc { font-size: 0.8rem; color: #6b6780; line-height: 1.5; }
+    .project-status {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.7rem; font-weight: 600; padding: 0.25rem 0.6rem;
+      border-radius: 100px; margin-top: 0.75rem;
+    }
+    .status-active { background: rgba(52, 211, 153, 0.12); color: #6ee7b7; }
+    .status-paused { background: rgba(251, 191, 36, 0.12); color: #fcd34d; }
+    .status-draft { background: rgba(148, 163, 184, 0.12); color: #94a3b8; }
+    .status-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .status-active .status-dot { background: #34d399; }
+    .status-paused .status-dot { background: #fbbf24; }
+    .status-draft .status-dot { background: #94a3b8; }
+
+    /* ── Timeline ── */
+    .timeline { position: relative; padding-left: 1.5rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0; top: 0.5rem; bottom: 0.5rem;
+      width: 1px; background: linear-gradient(to bottom, rgba(168,85,247,0.4), rgba(236,72,153,0.1));
+    }
+    .timeline-item { position: relative; padding-bottom: 1.5rem; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -1.5rem; top: 0.5rem;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #a855f7; border: 2px solid #0b0a12;
+      box-shadow: 0 0 0 2px rgba(168,85,247,0.3);
+    }
+    .timeline-time { font-size: 0.75rem; color: #6b6780; font-weight: 500; }
+    .timeline-title { font-weight: 600; font-size: 0.95rem; color: #f0ecf8; margin-top: 0.15rem; }
+    .timeline-desc { font-size: 0.8rem; color: #6b6780; margin-top: 0.15rem; }
+
+    /* ── Stats ── */
+    .stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+    @media (min-width: 500px) { .stats-row { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card {
+      background: rgba(255,255,255,0.02); border-radius: 12px;
+      padding: 1rem; text-align: center; border: 1px solid rgba(255,255,255,0.04);
+    }
+    .stat-value { font-size: 1.5rem; font-weight: 700; color: #f0ecf8; line-height: 1.2; }
+    .stat-label { font-size: 0.7rem; color: #6b6780; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; margin-top: 0.25rem; }
+
+    /* ── Kawaii Mascot ── */
+    .mascot-area {
+      display: flex; align-items: center; justify-content: center;
+      padding: 0.5rem;
+    }
+    .mascot {
+      width: 100px; height: 100px; position: relative;
+      animation: bob 3s ease-in-out infinite;
+    }
+    @media (min-width: 768px) { .mascot { width: 130px; height: 130px; } }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .mascot svg { width: 100%; height: 100%; }
+    .mascot-msg {
+      font-size: 0.8rem; color: #a78bfa; font-weight: 500; text-align: center;
+      margin-top: 0.5rem; font-style: italic;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center; margin-top: 3rem; padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.8rem; color: #4b4758;
+    }
+    .footer span { color: #a78bfa; }
+
+    /* ── Progress Bar ── */
+    .progress-bar {
+      width: 100%; height: 4px; background: rgba(255,255,255,0.06);
+      border-radius: 4px; overflow: hidden; margin-top: 1rem;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 4px;
+      background: linear-gradient(90deg, #a855f7, #ec4899);
+      width: 0%; transition: width 1s ease;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 400px) {
+      .header { flex-direction: column; align-items: flex-start; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ── Glow Effects ── */
+    .glow-pink { box-shadow: 0 0 40px rgba(236, 72, 153, 0.06); }
+    .glow-purple { box-shadow: 0 0 40px rgba(168, 85, 247, 0.06); }
+  </style>
+</head>
+<body>
+
+  <!-- Background -->
+  <div class="bg-grid"></div>
+  <div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  <!-- App -->
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo-icon">✦</div>
+        <h1>ugidash</h1>
+      </div>
+      <div class="header-date">
+        <span>21</span> LUGLIO 2026 · <span>4</span> TASK
+      </div>
+    </header>
+
+    <!-- Stats Row -->
+    <div class="stats-row" style="margin-bottom: 1.5rem;">
+      <div class="stat-card glow-purple">
+        <div class="stat-value">4</div>
+        <div class="stat-label">Task Oggi</div>
+      </div>
+      <div class="stat-card glow-pink">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Completate</div>
+      </div>
+      <div class="stat-card glow-purple">
+        <div class="stat-value">5</div>
+        <div class="stat-label">Progetti</div>
+      </div>
+      <div class="stat-card glow-pink">
+        <div class="stat-value">3</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="grid">
+
+      <!-- ── Todo List ── -->
+      <div class="card grid-full">
+        <div class="card-title"><span class="emoji">📋</span> Task di Oggi — 21 Luglio</div>
+        <ul class="todo-list" id="todoList">
+          <li class="todo-item" onclick="toggleTodo(this)">
+            <div class="todo-check" id="check-0"></div>
+            <div class="todo-info">
+              <div class="todo-name">Amplifon</div>
+              <div class="todo-desc">Preparare documenti, verificare appuntamenti, aggiornare CRM</div>
+            </div>
+            <span class="todo-tag tag-urgent">Urgente</span>
+          </li>
+          <li class="todo-item" onclick="toggleTodo(this)">
+            <div class="todo-check" id="check-1"></div>
+            <div class="todo-info">
+              <div class="todo-name">Preparare la Tesi</div>
+              <div class="todo-desc">Revisione capitolo 3, aggiornare bibliografia, controllare formattazione</div>
+            </div>
+            <span class="todo-tag tag-study">Tesi</span>
+          </li>
+          <li class="todo-item" onclick="toggleTodo(this)">
+            <div class="todo-check" id="check-2"></div>
+            <div class="todo-info">
+              <div class="todo-name">Chiamata con Ruscelli</div>
+              <div class="todo-desc">Review progetto, allineamento milestone, definire prossimi step</div>
+            </div>
+            <span class="todo-tag tag-meeting">Meeting</span>
+          </li>
+          <li class="todo-item" onclick="toggleTodo(this)">
+            <div class="todo-check" id="check-3"></div>
+            <div class="todo-info">
+              <div class="todo-name">Settare Obsidian</div>
+              <div class="todo-desc">Configurare vault, template note, plugin core + community, sync</div>
+            </div>
+            <span class="todo-tag tag-setup">Setup</span>
+          </li>
+        </ul>
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- ── Timeline ── -->
+      <div class="card">
+        <div class="card-title"><span class="emoji">⏰</span> Piano della Giornata</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-time">09:00 — 10:30</div>
+            <div class="timeline-title">Amplifon</div>
+            <div class="timeline-desc">Focus mattutino, massima energia</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-time">10:30 — 12:00</div>
+            <div class="timeline-title">Tesi — Revisione</div>
+            <div class="timeline-desc">Lavoro approfondito prima di pausa</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-time">14:00 — 14:30</div>
+            <div class="timeline-title">Chiamata Ruscelli</div>
+            <div class="timeline-desc">Dopo pranzo, breve e mirata</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-time">15:00 — 17:00</div>
+            <div class="timeline-title">Obsidian Setup</div>
+            <div class="timeline-desc">Pomeriggio tecnico, configurazione</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Mascot / Kawaii ── -->
+      <div class="card" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div class="mascot-area">
+          <div class="mascot">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Hair -->
+              <ellipse cx="100" cy="85" rx="60" ry="55" fill="url(#hairGrad)" />
+              <!-- Face -->
+              <ellipse cx="100" cy="100" rx="50" ry="45" fill="#fce7f3" />
+              <!-- Eyes -->
+              <ellipse cx="80" cy="92" rx="10" ry="12" fill="#1e1b4b" />
+              <ellipse cx="120" cy="92" rx="10" ry="12" fill="#1e1b4b" />
+              <ellipse cx="83" cy="88" rx="4" ry="5" fill="white" opacity="0.8" />
+              <ellipse cx="123" cy="88" rx="4" ry="5" fill="white" opacity="0.8" />
+              <!-- Blush -->
+              <ellipse cx="70" cy="105" rx="10" ry="5" fill="#f9a8d4" opacity="0.5" />
+              <ellipse cx="130" cy="105" rx="10" ry="5" fill="#f9a8d4" opacity="0.5" />
+              <!-- Mouth -->
+              <path d="M90 108 Q100 120 110 108" stroke="#ec4899" stroke-width="2" fill="none" stroke-linecap="round" />
+              <!-- Hair accessories -->
+              <circle cx="140" cy="65" r="8" fill="#f472b6" opacity="0.8" />
+              <circle cx="140" cy="65" r="3" fill="white" opacity="0.5" />
+              <!-- Sparkles -->
+              <text x="55" y="60" font-size="14" fill="#fbbf24" opacity="0.6">✦</text>
+              <text x="145" y="45" font-size="10" fill="#fbbf24" opacity="0.4">✦</text>
+              <defs>
+                <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#a855f7" />
+                  <stop offset="100%" stop-color="#ec4899" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div class="mascot-msg">"Oggi sarà una giornata produttiva, ugi! ✨"</div>
+      </div>
+
+      <!-- ── Projects ── -->
+      <div class="card grid-full">
+        <div class="card-title"><span class="emoji">📂</span> Progetti Attivi</div>
+        <div class="project-grid">
+          <div class="project-card">
+            <div class="project-icon" style="background: rgba(168,85,247,0.12);">🧾</div>
+            <div class="project-name">Invoice Agent</div>
+            <div class="project-desc">Sistema multi-agente per fatturazione automatica → SDI Agenzia Entrate</div>
+            <div class="project-status status-active"><span class="status-dot"></span> Attivo</div>
+          </div>
+          <div class="project-card">
+            <div class="project-icon" style="background: rgba(236,72,153,0.12);">🎤</div>
+            <div class="project-name">Miku Voice Chat</div>
+            <div class="project-desc">TTS conversazionale con contesto, voce Miku, aggiornamento dinamico</div>
+            <div class="project-status status-paused"><span class="status-dot"></span> In Pausa</div>
+          </div>
+          <div class="project-card">
+            <div class="project-icon" style="background: rgba(96,165,250,0.12);">📓</div>
+            <div class="project-name">Tesi</div>
+            <div class="project-desc">Preparazione tesi — revisione, bibliografia, formattazione</div>
+            <div class="project-status status-active"><span class="status-dot"></span> Attivo</div>
+          </div>
+          <div class="project-card">
+            <div class="project-icon" style="background: rgba(251,191,36,0.12);">🧠</div>
+            <div class="project-name">Second Brain</div>
+            <div class="project-desc">Obsidian vault, sistema di note, template e automazioni</div>
+            <div class="project-status status-draft"><span class="status-dot"></span> Setup</div>
+          </div>
+          <div class="project-card">
+            <div class="project-icon" style="background: rgba(52,211,153,0.12);">🏪</div>
+            <div class="project-name">Amplifon</div>
+            <div class="project-desc">Gestione clienti, documenti, appuntamenti e CRM</div>
+            <div class="project-status status-active"><span class="status-dot"></span> Attivo</div>
+          </div>
+          <div class="project-card">
+            <div class="project-icon" style="background: rgba(244,114,182,0.12);">⭐</div>
+            <div class="project-name">ugidash</div>
+            <div class="project-desc">Questa dashboard — hub personale per task, progetti e produttività</div>
+            <div class="project-status status-active"><span class="status-dot"></span> Live ✨</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      ✦ <span>ugidash</span> · 21 Luglio 2026 · built with ❤️ on VPS
+    </div>
+
+  </div>
+
+  <script>
+    // ── Todo Toggle ──
+    function toggleTodo(item) {
+      const check = item.querySelector('.todo-check');
+      check.classList.toggle('checked');
+      const name = item.querySelector('.todo-name');
+      if (check.classList.contains('checked')) {
+        name.style.textDecoration = 'line-through';
+        name.style.opacity = '0.5';
+      } else {
+        name.style.textDecoration = 'none';
+        name.style.opacity = '1';
+      }
+      updateProgress();
+    }
+
+    // ── Progress Bar ──
+    function updateProgress() {
+      const items = document.querySelectorAll('.todo-item');
+      const checked = document.querySelectorAll('.todo-check.checked');
+      const pct = items.length > 0 ? Math.round((checked.length / items.length) * 100) : 0;
+      const fill = document.getElementById('progressFill');
+      fill.style.width = pct + '%';
+    }
+
+    // ── Animate progress on load ──
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => { updateProgress(); }, 500);
+    });
+  </script>
+</body>
+</html>
